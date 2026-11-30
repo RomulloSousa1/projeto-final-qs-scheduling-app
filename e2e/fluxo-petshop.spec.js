@@ -21,13 +21,13 @@ test('fluxo completo: login -> cadastrar pet -> agendar -> verificar no calendá
 
   // pet aparece na lista em tempo real
   await expect(page.getByTestId('pets-list')).toContainText('Mia');
-  await expect(page.getByTestId('pet-card')).toBeVisible();
+  await expect(page.locator('[data-testid^="pet-card-"]')).toBeVisible();
 
   // --- 3. Agendar ---
   await page.getByTestId('nav-agendamentos').click();
   await expect(page).toHaveURL('/agendamentos');
 
-  await page.getByTestId('select-pet').selectOption('Mia (Gato)');
+  await page.getByTestId('select-pet').selectOption({ label: 'Mia (Gato)' });
   await page.getByTestId('select-service').selectOption('Consulta Veterinária');
   await page.getByTestId('input-date').fill('2026-11-15');
   await page.getByTestId('input-time').fill('14:00');

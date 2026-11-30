@@ -6,7 +6,7 @@
       "email": "admin@teste.com",
       "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
       "created_at": "2026-11-30T20:24:37.882Z",
-      "_token": "b57d59ffc23b43089058052039644bde87daab958a5f4884"
+      "_token": "60f54cc0407e270292b9594bac97154d3474f52382911e15"
     },
     {
       "id": 2,
@@ -15,6 +15,13 @@
       "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
       "created_at": "2026-11-30T20:24:37.968Z",
       "_token": "8f6669f99e6bf9e0ff8d19f6eed82cb63b338d0e4545ebc4"
+    },
+    {
+      "id": 3,
+      "name": "wallison rodrigues",
+      "email": "wallison44214@gmail.com",
+      "password": "f0b7b595cda7218781b0a43f0857857a16c41bfb42f51dbaa2830bf5240c877d",
+      "created_at": "2026-11-30T21:21:39.244Z"
     }
   ],
   "pets": [],

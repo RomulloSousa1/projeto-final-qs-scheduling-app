@@ -1,7 +1,19 @@
 // @vitest-environment node
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, afterAll } from 'vitest';
 const request = require('supertest');
+const os = require('os');
+const path = require('path');
+const fs = require('fs');
+
+const TEST_DB = path.join(os.tmpdir(), `petshop-api-test-${process.pid}.json`);
+try { fs.unlinkSync(TEST_DB); } catch (e) {}
+process.env.DB_PATH = TEST_DB;
+
 const app = require('../index');
+
+afterAll(() => {
+  try { fs.unlinkSync(TEST_DB); } catch (e) {}
+});
 
 async function loginAdmin() {
   const res = await request(app)
