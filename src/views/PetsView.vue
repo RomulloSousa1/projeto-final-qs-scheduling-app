@@ -3,8 +3,8 @@
     <nav class="top-nav" data-testid="top-nav">
       <div class="brand">PetShop QA</div>
       <div class="nav-links">
-        <a class="nav-link" data-testid="nav-pets" :class="{ active: activeView === 'pets' }" @click="activeView = 'pets'">Pets</a>
-        <a class="nav-link" data-testid="nav-agendamentos" :class="{ active: activeView === 'agendamentos' }" @click="activeView = 'agendamentos'">Agendamentos</a>
+        <a class="nav-link" data-testid="nav-pets" :class="{ active: activeView === 'pets' }" @click="$router.push('/pets')">Pets</a>
+        <a class="nav-link" data-testid="nav-agendamentos" :class="{ active: activeView === 'agendamentos' }" @click="$router.push('/agendamentos')">Agendamentos</a>
         <button class="btn btn-danger" data-testid="btn-logout" @click="logout">Sair</button>
       </div>
     </nav>
@@ -71,31 +71,17 @@
 
 <script setup>
 import { useAuthStore } from '@/stores/auth';
-import { ref, onMounted } from 'vue';
+import { usePetshopStore } from '@/stores/petshopStore';
+import { ref, computed, onMounted } from 'vue';
 
-const API = 'http://localhost:3000/api';
 const auth = useAuthStore();
+const store = usePetshopStore();
 const activeView = ref('pets');
-const pets = ref([]);
+const pets = computed(() => store.petsList);
 const form = ref({ name: '', species: '', breed: '', age: '' });
 const editingPet = ref(null);
 const error = ref('');
 const success = ref('');
-
-async function request(url, opts = {}) {
-  const res = await fetch(`${API}${url}`, {
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}`, ...opts.headers },
-    ...opts,
-  });
-  if (res.status === 401) { auth.logout(); location.href = '/login'; throw new Error('Sessão expirada'); }
-  return res;
-}
-
-async function fetchPets() {
-  error.value = '';
-  const res = await request('/pets');
-  pets.value = await res.json();
-}
 
 async function savePet() {
   error.value = '';
@@ -104,14 +90,13 @@ async function savePet() {
   const body = { name: form.value.name, species: form.value.species, breed: form.value.breed || null, age: form.value.age ? Number(form.value.age) : null };
   try {
     if (editingPet.value) {
-      await request(`/pets/${editingPet.value}`, { method: 'PUT', body: JSON.stringify(body) });
+      await store.updatePet(editingPet.value, body);
       success.value = 'Pet atualizado com sucesso!';
     } else {
-      await request('/pets', { method: 'POST', body: JSON.stringify(body) });
+      await store.createPet(body);
       success.value = 'Pet cadastrado com sucesso!';
       form.value = { name: '', species: '', breed: '', age: '' };
     }
-    await fetchPets();
     cancelEdit();
   } catch (err) { error.value = err.message || 'Erro ao salvar pet'; }
 }
@@ -119,8 +104,7 @@ async function savePet() {
 async function deletePet(id) {
   if (!confirm('Deseja excluir este pet?')) return;
   try {
-    await request(`/pets/${id}`, { method: 'DELETE' });
-    await fetchPets();
+    await store.removePet(id);
     if (editingPet.value === id) cancelEdit();
   } catch (err) { error.value = err.message || 'Erro ao excluir pet'; }
 }
@@ -135,13 +119,14 @@ function cancelEdit() {
   form.value = { name: '', species: '', breed: '', age: '' };
 }
 
-async function logout() {
+function logout() {
   auth.logout();
   location.href = '/login';
 }
 
-onMounted(fetchPets);
+onMounted(() => store.load());
 </script>
+<style scoped>
 .pets-page { min-height: 100vh; padding: 24px; background: #0f111a; display: flex; flex-direction: column; align-items: center; }
 .top-nav { width: 100%; max-width: 960px; background: #181b28; border: 1px solid #2a2f45; border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
 .brand { font-size: 20px; font-weight: 700; color: #f59e0b; letter-spacing: 1px; }

@@ -3,8 +3,8 @@
     <nav class="top-nav" data-testid="top-nav">
       <div class="brand">PetShop QA</div>
       <div class="nav-links">
-        <a class="nav-link" data-testid="nav-pets" :class="{ active: activeView === 'pets' }" @click="activeView = 'pets'">Pets</a>
-        <a class="nav-link" data-testid="nav-agendamentos" :class="{ active: activeView === 'agendamentos' }" @click="activeView = 'agendamentos'">Agendamentos</a>
+        <a class="nav-link" data-testid="nav-pets" :class="{ active: activeView === 'pets' }" @click="$router.push('/pets')">Pets</a>
+        <a class="nav-link" data-testid="nav-agendamentos" :class="{ active: activeView === 'agendamentos' }" @click="$router.push('/agendamentos')">Agendamentos</a>
         <button class="btn btn-danger" data-testid="btn-logout" @click="logout">Sair</button>
       </div>
     </nav>
@@ -33,12 +33,14 @@
 
 <script setup>
 import { useAuthStore } from '@/stores/auth';
+import { usePetshopStore } from '@/stores/petshopStore';
 import { ref, computed, onMounted, watch } from 'vue';
-const API = 'http://localhost:3000/api';
+
 const auth = useAuthStore();
+const store = usePetshopStore();
 const activeView = ref('agendamentos');
-const pets = ref([]);
-const appointments = ref([]);
+const pets = computed(() => store.petsList);
+const appointments = computed(() => store.appointmentsList);
 const form = ref({ petId: '', service: '', date: '', time: '' });
 const error = ref('');
 const conflict = ref('');
@@ -47,17 +49,7 @@ const currentYear = ref(now.getFullYear());
 const currentMonth = ref(now.getMonth());
 const selectedDate = ref(null);
 const weekdays = ['DOM','SEG','TER','QUA','QUI','SEX','SAB'];
-async function request(url, opts = {}) {
-  const res = await fetch(`${API}${url}`, { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth.token}`, ...opts.headers }, ...opts });
-  if (res.status === 401) { auth.logout(); location.href = '/login'; throw new Error('Sessão expirada'); }
-  return res;
-}
-async function fetchData() {
-  error.value = '';
-  const [rp, ra] = await Promise.all([request('/pets'), request('/appointments')]);
-  pets.value = await rp.json();
-  appointments.value = await ra.json();
-}
+
 const monthName = computed(() => {
   const m = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   return m[currentMonth.value];
@@ -84,32 +76,35 @@ const dayAppointments = computed(() => {
 function prevMonth() { if (currentMonth.value === 0) { currentMonth.value = 11; currentYear.value--; } else currentMonth.value--; }
 function nextMonth() { if (currentMonth.value === 11) { currentMonth.value = 0; currentYear.value++; } else currentMonth.value++; }
 function selectDay(date) { selectedDate.value = date; }
+
 async function saveAppointment() {
   error.value = '';
   conflict.value = '';
   if (!form.value.petId || !form.value.service || !form.value.date || !form.value.time) { error.value = 'Preencha todos os campos'; return; }
-  const pet = pets.value.find((p) => String(p.id) === form.value.petId);
+  const pet = pets.value.find((p) => String(p.id) === String(form.value.petId));
   try {
-    const res = await request('/appointments', { method: 'POST', body: JSON.stringify({ pet_id: Number(form.value.petId), pet_name: pet ? pet.name : '', service: form.value.service, date: form.value.date, time: form.value.time }) });
-    if (res.status === 409) { const err = await res.json(); conflict.value = err.error || 'Conflito de horário'; return; }
-    const data = await res.json();
-    appointments.value.push(data);
+    await store.createAppointment({ pet_id: Number(form.value.petId), pet_name: pet ? pet.name : '', service: form.value.service, date: form.value.date, time: form.value.time });
     form.value = { petId: '', service: '', date: '', time: '' };
     error.value = 'Agendado com sucesso!';
     setTimeout(() => error.value = '', 3000);
-  } catch (err) { error.value = err.message || 'Erro ao agendar'; }
+  } catch (err) {
+    if (err.conflict) { conflict.value = err.message || 'Conflito de horário'; return; }
+    error.value = err.message || 'Erro ao agendar';
+  }
 }
+
 async function cancelAppointment(id) {
   if (!confirm('Cancelar este agendamento?')) return;
   try {
-    await request(`/appointments/${id}`, { method: 'DELETE' });
-    appointments.value = appointments.value.filter((a) => a.id !== id);
+    await store.removeAppointment(id);
     if (selectedDate.value && dayAppointments.value.length === 0) selectedDate.value = null;
   } catch (err) { error.value = err.message || 'Erro ao cancelar'; }
 }
+
 function logout() { auth.logout(); location.href = '/login'; }
-watch([currentYear, currentMonth], () => fetchData());
-onMounted(fetchData);
+
+watch([currentYear, currentMonth], () => store.load());
+onMounted(() => store.load());
 </script>
 <style scoped>
 .agenda-page { min-height: 100vh; padding: 24px; background: #0f111a; display: flex; flex-direction: column; align-items: center; }
