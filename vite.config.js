@@ -11,7 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/utils/__tests__/**/*.spec.js', 'server/__tests__/**/*.spec.js'],
+    include: ['src/**/__tests__/**/*.spec.js', 'server/__tests__/**/*.spec.js'],
   },
   server: {
     port: 5173,

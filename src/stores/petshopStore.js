@@ -71,7 +71,7 @@ export const usePetshopStore = defineStore('petshop', {
           this.pets.unshift(data);
           return data;
         } catch (e) {
-          if (e.message === 'Sessão expirada') throw e;
+          if (!(e instanceof TypeError)) throw e; // só falha de rede ativa o modo offline
           this.apiOnline = false;
         }
       }
@@ -90,7 +90,7 @@ export const usePetshopStore = defineStore('petshop', {
           if (idx >= 0) this.pets[idx] = data;
           return data;
         } catch (e) {
-          if (e.message === 'Sessão expirada') throw e;
+          if (!(e instanceof TypeError)) throw e; // só falha de rede ativa o modo offline
           this.apiOnline = false;
         }
       }
@@ -106,7 +106,7 @@ export const usePetshopStore = defineStore('petshop', {
           if (res.status === 401) { this._handle401(); throw new Error('Sessão expirada'); }
           if (!res.ok) throw new Error((data && data.error) || 'Erro ao excluir pet');
         } catch (e) {
-          if (e.message === 'Sessão expirada') throw e;
+          if (!(e instanceof TypeError)) throw e; // só falha de rede ativa o modo offline
           this.apiOnline = false;
         }
       }
@@ -127,7 +127,7 @@ export const usePetshopStore = defineStore('petshop', {
           this.appointments.push(data);
           return data;
         } catch (e) {
-          if (e.conflict || e.message === 'Sessão expirada') throw e;
+          if (!(e instanceof TypeError)) throw e;
           this.apiOnline = false;
         }
       }
@@ -149,7 +149,7 @@ export const usePetshopStore = defineStore('petshop', {
           if (res.status === 401) { this._handle401(); throw new Error('Sessão expirada'); }
           if (!res.ok) throw new Error((data && data.error) || 'Erro ao cancelar');
         } catch (e) {
-          if (e.message === 'Sessão expirada') throw e;
+          if (!(e instanceof TypeError)) throw e; // só falha de rede ativa o modo offline
           this.apiOnline = false;
         }
       }
