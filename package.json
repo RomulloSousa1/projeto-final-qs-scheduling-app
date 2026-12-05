@@ -9,10 +9,11 @@
     "client": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:unit": "vitest run",
-    "test:integration": "vitest run server/__tests__/api.spec.js",
+    "test:unit": "vitest run src",
+    "test:integration": "vitest run server/__tests__",
     "test:e2e": "playwright test",
-    "test": "npm run test:unit && npm run test:integration"
+    "test": "npm run test:unit && npm run test:integration",
+    "test:all": "npm run test && npm run test:e2e"
   },
   "dependencies": {
     "sql.js": "^1.10.0",
