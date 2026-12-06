@@ -6,12 +6,12 @@ Trabalho final de **Testes e Qualidade de Software**: estratégia de testes base
 
 | Nome completo | Matrícula | Contribuição principal |
 |---|---|---|
-| Wallison Vieira Rodrigues | _(informar)_ | Front-end (Vue 3: login, pets, agendamentos) |
-| André Lucca de Sousa Oliveira | _(informar)_ | Testes unitários — regras de negócio (`appointmentRules`) |
+| Wallison Vieira Rodrigues | PI23100655 | Front-end (Vue 3: login, pets, agendamentos) |
+| André Lucca de Sousa Oliveira | PI23100883 | Testes unitários — regras de negócio (`appointmentRules`) |
 | Janaelson da Silva | PI23100302 | Testes unitários — stores com dublês (`auth`, `petshopStore`) |
-| Gregory Isaque Texeira da Silva | _(informar)_ | Testes de integração (API + persistência + autenticação) |
-| Caio Leonardo | _(informar)_ | Testes E2E (Playwright) |
-| Maria Geovanna Vieira Alves | _(informar)_ | Documentação (README e estratégia de testes) |
+| Gregory Isaque Texeira da Silva | PI23100290 | Testes de integração (API + persistência + autenticação) |
+| Caio Leonardo Vasconcelos de Morais | PI23100046 | Testes E2E (Playwright) |
+| Maria Geovanna Vieira Alves | PI23100681 | Documentação (README e estratégia de testes) |
 | Romulo Constantino Sousa Silva | PI23100812 | CI (GitHub Actions), evidências E2E e `.gitignore` |
 
 ## 2. Descrição do Sistema
